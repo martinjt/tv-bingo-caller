@@ -1,0 +1,58 @@
+/* The looks for the TV, and the balls and boards every page draws. */
+@font-face{font-family:Outfit;src:url(fonts/outfit.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Lilita;src:url(fonts/lilita.woff2);font-display:swap}
+@font-face{font-family:Limelight;src:url(fonts/limelight.woff2);font-display:swap}
+@font-face{font-family:Righteous;src:url(fonts/righteous.woff2);font-display:swap}
+@font-face{font-family:Silkscreen;src:url(fonts/silkscreen.woff2);font-display:swap}
+@font-face{font-family:XmasFont;src:url(fonts/christmas.woff2);font-weight:700;font-display:swap}
+
+/* To add a theme: copy a block, then add its id and name to THEMES in calls.js. */
+[data-theme=seaside]{
+  --font:Lilita,sans-serif;--ink:#12305c;--accent:#d8232f;--accent-ink:#fff;
+  --panel:#fff;--panel-ink:#12305c;--line:#c3dce8;--hit:#d8232f;--hit-ink:#fff;
+  --ball:#d8232f;--ball-edge:#9c1220;--face:#fff;--face-ink:#12305c;
+  --bg:linear-gradient(#8fd6f2 0,#d3f0f7 62%,#2b93b8 62%,#3fb0c9 82%,#f3d38f 82%,#e8bd6b 100%);
+  --decor:repeating-linear-gradient(90deg,#d8232f 0 5vmin,#fff 5vmin 10vmin) top/100% 4vmin no-repeat}
+[data-theme=velvet]{
+  --font:Limelight,serif;--ink:#ffe9b8;--accent:#e9b949;--accent-ink:#3a0610;
+  --panel:#2d050c;--panel-ink:#ffe9b8;--line:#6d1c29;--hit:#e9b949;--hit-ink:#3a0610;
+  --ball:#e9b949;--ball-edge:#9a6a14;--face:#fff6df;--face-ink:#5b0b18;
+  --bg:radial-gradient(ellipse at 32% 40%,rgba(255,214,140,.35),transparent 55%),repeating-linear-gradient(90deg,#5b0b18 0,#8c1526 3vmin,#a31c30 5vmin,#6d0f1d 8vmin,#5b0b18 10vmin);
+  --decor:radial-gradient(circle at 50% 0,#c98f22 0 3.4vmin,#e9b949 3.4vmin 4vmin,transparent 4.1vmin) top left/9vmin 5vmin repeat-x}
+[data-theme=disco]{
+  --font:Righteous,sans-serif;--ink:#fff;--accent:#ffe14d;--accent-ink:#4b0a5e;
+  --panel:#4b0a5e;--panel-ink:#fff;--line:#8c2ca3;--hit:#ffe14d;--hit-ink:#4b0a5e;
+  --ball:#17c9c3;--ball-edge:#08807f;--face:#fff;--face-ink:#4b0a5e;
+  --bg:conic-gradient(from 200deg at 30% -10%,#d91e8c,#ff5b6e 12%,#d91e8c 20%,#a3178f 30%,#ff7a4d 42%,#d91e8c 52%,#8d1a9c 70%,#d91e8c);
+  --decor:radial-gradient(circle,rgba(255,255,255,.5) 0 .7vmin,transparent .8vmin) 0 0/11vmin 9vmin,radial-gradient(circle,rgba(255,225,77,.45) 0 1.1vmin,transparent 1.2vmin) 4vmin 5vmin/17vmin 14vmin}
+[data-theme=arcade]{
+  --font:Silkscreen,monospace;--ink:#7dff9a;--accent:#ff3fa4;--accent-ink:#0b0f14;
+  --panel:#0b0f14;--panel-ink:#7dff9a;--line:#1f5a35;--hit:#7dff9a;--hit-ink:#0b0f14;
+  --ball:#ff3fa4;--ball-edge:#a01262;--face:#0b0f14;--face-ink:#7dff9a;
+  --bg:#0b0f14;
+  --decor:linear-gradient(rgba(125,255,154,.16) .3vmin,transparent .3vmin) 0 0/7vmin 7vmin,linear-gradient(90deg,rgba(125,255,154,.16) .3vmin,transparent .3vmin) 0 0/7vmin 7vmin}
+[data-theme=christmas]{
+  --font:XmasFont,serif;--ink:#fff;--accent:#d62839;--accent-ink:#fff;
+  --panel:#0c3b2a;--panel-ink:#fff;--line:#2c6b50;--hit:#fff;--hit-ink:#a5121f;
+  --ball:#d62839;--ball-edge:#8a0f1c;--face:#fff;--face-ink:#0c3b2a;
+  --bg:radial-gradient(ellipse at 50% 112%,#fff 0 24%,transparent 24.4%),linear-gradient(#0f4a35,#1b7350);
+  --decor:radial-gradient(circle,#fff 0 .6vmin,transparent .7vmin) 0 0/13vmin 15vmin,radial-gradient(circle,rgba(255,255,255,.7) 0 .4vmin,transparent .5vmin) 5vmin 8vmin/9vmin 11vmin}
+[data-theme=clear]{
+  --font:Outfit,sans-serif;--ink:#000;--accent:#0038d1;--accent-ink:#fff;
+  --panel:#fff;--panel-ink:#000;--line:#9a9a9a;--hit:#0038d1;--hit-ink:#fff;
+  --ball:#0038d1;--ball-edge:#001f75;--face:#fff;--face-ink:#000;
+  --bg:#fff;--decor:none}
+
+.ball{display:inline-grid;place-items:center;width:var(--size);height:var(--size);border-radius:50%;flex:none;
+  background:var(--ball);box-shadow:inset calc(var(--size)*-.05) calc(var(--size)*-.07) 0 var(--ball-edge),inset calc(var(--size)*.03) calc(var(--size)*.03) 0 rgba(255,255,255,.35)}
+.face{display:grid;place-items:center;align-content:center;width:66%;height:66%;border-radius:50%;background:var(--face);color:var(--face-ink);line-height:.95}
+.face b{font:400 calc(var(--size)*.38)/.95 var(--font)}
+.face small{font:700 calc(var(--size)*.13)/1 Outfit,sans-serif}
+[data-theme=clear] .face b,[data-theme=christmas] .face b{font-weight:800}
+.board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));background:var(--panel);color:var(--panel-ink)}
+.board[data-balls="75"]{grid-template-columns:repeat(5,minmax(0,1fr))}
+.cell,.head{display:grid;place-items:center;font-weight:600;font-variant-numeric:tabular-nums}
+.cell{border:1px solid var(--line)}
+.head{background:var(--accent);color:var(--accent-ink);font-weight:800}
+.hit{background:var(--hit);color:var(--hit-ink);font-weight:800}
+.last{background:var(--accent);color:var(--accent-ink);outline:3px solid var(--panel-ink);outline-offset:-3px}

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eceef8">
+<title>Bingo caller</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../font.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../themes.css">
+<link rel="stylesheet" href="../app.css">
+<script type="module" src="../host.js"></script>
+</head>
+<body class="host">
+<div id="notice" role="status" hidden></div>
+<header class="host-head">
+  <h1 id="title"></h1>
+  <p class="host-code">Code <strong id="code"></strong></p>
+</header>
+<main class="host-main">
+<div class="column">
+  <section id="stage" class="stage" aria-live="polite"></section>
+  <section class="panel" id="questions-panel">
+    <h2>Numbers <span id="count"></span></h2>
+    <div id="board" class="board"></div>
+  </section>
+</div>
+<div class="column">
+  <section class="panel" id="share-panel">
+    <h2>TV</h2>
+    <p id="tvs"></p>
+    <div class="row">
+      <button class="btn yellow" type="button" id="cast">Cast to TV</button>
+      <a class="btn white" id="open-tv" target="_blank" rel="noopener">Open TV view</a>
+    </div>
+    <p class="hint" id="cast-help" role="status">Cast to TV works in Chrome. You can also open the TV view and choose Cast from Chrome’s menu.</p>
+    <label for="theme">TV theme</label>
+    <select id="theme"></select>
+    <div class="share">
+      <div id="qr" class="qr"></div>
+      <div>
+        <p>Or open this in the TV’s own browser</p>
+        <p class="join-url" id="tv-url"></p>
+        <p class="warn" id="local-warning" hidden>A TV cannot open a localhost address. Open this page using the computer’s network address instead, or set PUBLIC_URL.</p>
+      </div>
+    </div>
+  </section>
+  <section class="panel" id="calls-panel">
+    <h2>Calls</h2>
+    <label for="calls">What to say for each number</label>
+    <select id="calls"></select>
+    <div class="row">
+      <button class="btn white" type="button" id="calls-edit">Edit these</button>
+      <button class="btn white" type="button" id="calls-new">Add your own calls</button>
+    </div>
+    <p class="hint">Type in your own words for each number, paste a list or upload a file.</p>
+  </section>
+  <section class="panel" id="voice-panel">
+    <h2>Caller’s voice</h2>
+    <label for="voice">Calls are heard on</label>
+    <select id="voice"></select>
+    <p class="warn" id="tv-sound" role="status" hidden>The TV view has its sound blocked, so calls play here for now. Click anywhere on the TV view once to turn its sound on.</p>
+    <p class="hint" id="voice-off">This uses the device’s own voice. For a proper bingo caller, start the server with an ElevenLabs API key.</p>
+    <div id="voice-controls" hidden>
+      <label for="speaker">Caller</label>
+      <select id="speaker"></select>
+      <fieldset id="voice-from" hidden>
+        <legend>Voices to pick from</legend>
+        <p class="hint" id="voice-from-note"></p>
+        <div class="ticks" id="voice-list"></div>
+      </fieldset>
+      <button class="btn white" type="button" id="sample">Hear a sample here</button>
+      <p class="warn" id="voice-warning" role="status" hidden></p>
+    </div>
+    <label for="auto">Call the next number automatically</label>
+    <select id="auto"></select>
+  </section>
+  <section class="panel" id="again-panel">
+    <h2>New game</h2>
+    <p class="hint">Clears the board and shuffles the balls. The TV stays connected.</p>
+    <div class="row">
+      <button class="btn white" type="button" id="new90">90 balls (UK)</button>
+      <button class="btn white" type="button" id="new75">75 balls (US)</button>
+    </div>
+    <p class="hint">This browser remembers the bingo, so the <a id="home">home page</a> will bring you back here. To run it from another device, keep this page’s link.</p>
+  </section>
+  <section class="panel" id="delete-panel">
+    <h2>Delete bingo</h2>
+    <p class="hint">Ends the bingo on every TV.</p>
+    <button class="btn red" type="button" id="delete">Delete bingo</button>
+    <p class="error" role="alert" hidden></p>
+  </section>
+</div>
+</main>
+<p class="version">%VERSION%</p>
+
+<dialog id="calls-box" class="calls" aria-labelledby="calls-title">
+  <form id="calls-form">
+    <h2 id="calls-title" tabindex="-1" autofocus>Your own calls</h2>
+    <label for="set-name">Name for this set</label>
+    <input id="set-name" maxlength="40" autocomplete="off" placeholder="Our family calls">
+    <label for="base">For any number you leave blank, use</label>
+    <select id="base"></select>
+    <details id="import" open>
+      <summary>Load a list</summary>
+      <label for="list">Paste one call per line, with its number</label>
+      <textarea id="list" rows="4" placeholder="1, Kelly's eye&#10;2, 🦆 One little duck"></textarea>
+      <p class="hint">Columns copied from a spreadsheet work too, and so do plain calls in order from 1. An emoji at the start becomes the picture on the TV.</p>
+      <div class="row">
+        <button class="btn yellow" type="button" id="import-button" disabled>Fill in from this list</button>
+        <label class="btn white photo-pick">Choose a file<input class="photo-input" id="file" type="file" accept=".csv,.txt,.tsv,text/csv,text/plain"></label>
+        <button class="btn white" type="button" id="download">Download to edit</button>
+      </div>
+      <p id="calls-note" class="warn" role="status"></p>
+    </details>
+    <div id="calls-list"></div>
+    <p class="error" role="alert" hidden></p>
+    <div class="foot">
+      <button class="btn yellow">Save calls</button>
+      <button class="btn white" type="button" id="calls-cancel">Cancel</button>
+      <button class="btn red" type="button" id="calls-delete">Delete</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

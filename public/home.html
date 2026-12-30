@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b34e0">
+<title>Bingo caller</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="font.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+<script type="module" src="home.js"></script>
+</head>
+<body class="home">
+<main class="home-main">
+  <h1>Eyes down for a <span class="pill-red">full house</span></h1>
+  <div class="home-forms">
+    <form id="create">
+      <h2>Run a bingo</h2>
+      <label for="name">Bingo name</label>
+      <input id="name" maxlength="40" placeholder="Bingo night" autocomplete="off">
+      <label for="theme">TV theme</label>
+      <select id="theme"></select>
+      <label for="calls">Calls</label>
+      <select id="calls"></select>
+      <div class="pair">
+        <div><label for="balls">Balls</label><select id="balls"><option value="90">90 (UK)</option><option value="75">75 (US)</option></select></div>
+        <div><label for="voice">Heard on</label><select id="voice"></select></div>
+      </div>
+      <div id="caller" hidden>
+        <label for="speaker">Caller’s voice</label>
+        <select id="speaker"></select>
+      </div>
+      <p class="error" role="alert" hidden></p>
+      <button class="btn yellow">Create bingo</button>
+    </form>
+    <form id="join">
+      <h2>Show one on this screen</h2>
+      <label for="code">Four-letter code from the bingo caller</label>
+      <input id="code" class="code-input" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+      <p class="error" role="alert" hidden></p>
+      <button class="btn white">Open TV view</button>
+    </form>
+  </div>
+  <section id="saved" class="saved" aria-labelledby="saved-title" hidden>
+    <h2 id="saved-title">Your bingos</h2>
+    <ul id="saved-list" class="list"></ul>
+    <p class="error" role="alert" hidden></p>
+    <p class="hint">Remembered in this browser only. Bingos go after 48 hours without activity.</p>
+  </section>
+</main>
+<p class="version">%VERSION%</p>
+</body>
+</html>

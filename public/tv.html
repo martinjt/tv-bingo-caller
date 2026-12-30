@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bingo TV</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../themes.css">
+<link rel="stylesheet" href="../tv.css">
+<script type="module" src="../tv.js"></script>
+</head>
+<body class="tv" data-theme="seaside">
+<div class="decor"></div>
+<div id="scenery" aria-hidden="true"></div>
+<div id="play" hidden>
+  <div class="stage"><div id="big"></div><div id="call"></div><div id="past"></div></div>
+  <div id="side"><div id="board" class="board"></div><div id="info"><div id="name"></div><div id="left"></div></div></div>
+</div>
+<div id="parade" aria-hidden="true"></div>
+<div id="win" hidden><canvas id="celebrate" aria-hidden="true"></canvas><b>Bingo!</b><span>Hold on to your tickets while we check</span></div>
+<div id="hint" hidden>Click here once to turn on the sound</div>
+<div id="notice" role="status" hidden></div>
+<p class="version">%VERSION%</p>
+</body>
+</html>
