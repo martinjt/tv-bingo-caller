@@ -65,7 +65,7 @@ function show(s) {
   }
   if (what === 'number' && party && !s.win) party.stop();
   dress(s.theme);
-  if (what && s.voice === 'auto' && !soundBlocked()) setTimeout(() => speak(s), what === 'number' ? 800 : 0);
+  if (what && s.voice === 'auto' && !soundBlocked()) setTimeout(() => speak(s, report), what === 'number' ? 800 : 0);
   soundHint();
 }
 
@@ -144,6 +144,8 @@ import('./celebrate.js').then((m) => {
 }).catch(() => {});
 
 // ---- Sound and full screen, which browsers only allow after a click ----
+// How each call went, for the server's log: nobody can look inside a cast TV.
+function report(heard) { post(api(state.code, 'sound'), { screen, on: !soundBlocked(), heard }); }
 // The server is told, so that the admin device can speak if this cannot.
 function soundHint() {
   if (!state) return;

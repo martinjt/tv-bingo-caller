@@ -215,9 +215,13 @@ export function createApp({ dataDir, publicUrl = '', castAppId = '', elevenLabs,
     if (!m[2] || req.method !== 'POST') return json(res, 405, { error: 'Use POST' });
     // A TV says whether its browser is letting it make a noise. TVs have no key.
     if (m[2] === 'sound') {
-      const { screen, on } = await body(req);
+      const { screen, on, heard } = await body(req);
       const v = [...viewers.get(g.code) ?? []].find((w) => w.role === 'tv' && screen && w.screen === screen);
       if (v && v.sound !== (on === true)) { v.sound = on === true; broadcast(g); }
+      if (v && typeof heard === 'string') {
+        console.log('TV sound:', JSON.stringify({ heard: heard.slice(0, 200), browser: String(req.headers['user-agent']).slice(0, 200) }));
+        s.setAttribute('bingo.tv_heard', heard.slice(0, 200));
+      }
       return json(res, 200, { ok: true });
     }
     if (!owns(req, g)) return json(res, 403, { error: 'That link cannot control this bingo' });
