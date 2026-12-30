@@ -129,6 +129,24 @@ test('the pages have the same addresses as the quiz, at the root or under a path
   assert.equal((await (await fetch(`${under.base}/bingo/config.json`)).json()).publicUrl, 'https://example.com/bingo');
 });
 
+test('no script or style is asked for without its version', async (t) => {
+  const { base } = await boot(t, { version: 'v1.2.3' });
+  const seen = new Set();
+  const visit = async (address) => {
+    if (seen.has(address)) return;
+    seen.add(address);
+    const res = await fetch(address);
+    assert.equal(res.status, 200, address);
+    assert.equal(res.headers.get('cache-control'), 'private, no-store');
+    for (const [, next] of (await res.text()).matchAll(/["']([\w./]*\w\.(?:js|css)(?:\?[^"']*)?)["']/g)) {
+      assert.ok(next.endsWith('?v=v1.2.3'), `${next} in ${address}`);
+      await visit(new URL(next, address).href);
+    }
+  };
+  for (const page of ['', 'host/ABCD', 'tv/ABCD']) await visit(`${base}/${page}`);
+  assert.ok(seen.size > 14, [...seen].join());
+});
+
 test('the home page only hears about bingos it has the key for', async (t) => {
   const { base } = await boot(t);
   const [a, b] = [await make(base), await make(base)];
