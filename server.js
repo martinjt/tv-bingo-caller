@@ -38,6 +38,7 @@ export function createApp({ dataDir, publicUrl = '', castAppId = '', elevenLabs,
   const csp = `default-src 'self'; script-src 'self'${castAppId ? ' https://www.gstatic.com' : ''}; connect-src 'self'${castAppId ? ' https: ws: wss:' : ''}; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'`;
   if (castAppId && !/^[0-9A-F]{8}$/i.test(castAppId)) throw new Error('CAST_APP_ID should be 8 hex characters');
   const voice = elevenLabs?.apiKey ? createVoice({ ...elevenLabs, dir: dataDir && join(dataDir, 'audio') }) : undefined;
+  const tag = encodeURIComponent(version);
   const games = new Map();
   const viewers = new Map(); // game id -> Set of { res, role }
   const beats = new Set(); // heartbeats of open streams
@@ -215,9 +216,13 @@ export function createApp({ dataDir, publicUrl = '', castAppId = '', elevenLabs,
     if (!m[2] || req.method !== 'POST') return json(res, 405, { error: 'Use POST' });
     // A TV says whether its browser is letting it make a noise. TVs have no key.
     if (m[2] === 'sound') {
-      const { screen, on } = await body(req);
+      const { screen, on, heard } = await body(req);
       const v = [...viewers.get(g.code) ?? []].find((w) => w.role === 'tv' && screen && w.screen === screen);
       if (v && v.sound !== (on === true)) { v.sound = on === true; broadcast(g); }
+      if (v && typeof heard === 'string') {
+        console.log('TV sound:', JSON.stringify({ heard: heard.slice(0, 200), browser: String(req.headers['user-agent']).slice(0, 200) }));
+        s.setAttribute('bingo.tv_heard', heard.slice(0, 200));
+      }
       return json(res, 200, { ok: true });
     }
     if (!owns(req, g)) return json(res, 403, { error: 'That link cannot control this bingo' });
@@ -235,10 +240,13 @@ export function createApp({ dataDir, publicUrl = '', castAppId = '', elevenLabs,
   async function file(req, res, path) {
     let data = await readFile(join(ROOT, FILES[path]));
     const ext = FILES[path].split('.').pop().replace('mjs', 'js');
-    if (ext === 'html') data = data.toString().replace('%VERSION%', () => version);
+    // Scripts and styles have the version in their address, so that a browser or a
+    // cache on the way can never mix files from two versions.
+    if (ext === 'html') data = data.toString().replace(/((?:src|href)="[\w./]+\.(?:js|css))"/g, `$1?v=${tag}"`).replace('%VERSION%', () => version);
+    if (ext === 'js') data = data.toString().replace(/((?:from |import\()'\.\/[\w-]+\.js)'/g, `$1?v=${tag}'`);
     res.writeHead(200, {
       'content-type': TYPES[ext],
-      'cache-control': ext === 'woff2' ? 'public, max-age=604800' : 'no-cache',
+      'cache-control': ext === 'woff2' ? 'public, max-age=604800' : 'private, no-store',
       ...(ext === 'html' && { 'content-security-policy': csp }),
     });
     res.end(req.method === 'HEAD' ? undefined : data);

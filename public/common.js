@@ -181,30 +181,69 @@ export function onSound(fn) { if (audio) audio.onstatechange = fn; }
 
 let playing = null;
 let turn = 0;
-export async function playClip(path) {
+// As the quiz app does before it reads a question out. It also wakes up a TV's
+// sound, which can otherwise miss what comes next.
+function chime() {
+  [[660, 0, 0.12], [990, 0.1, 0.25]].forEach(([pitch, after, length]) => {
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    const t = audio.currentTime + after;
+    osc.type = 'triangle';
+    osc.frequency.value = pitch;
+    gain.gain.setValueAtTime(0.3, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + length);
+    osc.connect(gain);
+    gain.connect(audio.destination);
+    osc.start(t);
+    osc.stop(t + length);
+  });
+}
+
+// Measures what is really coming out, for the TV to report.
+function listenIn(source, report) {
+  const meter = audio.createAnalyser();
+  const samples = new Uint8Array(meter.fftSize);
+  const from = audio.currentTime;
+  let peak = 0;
+  source.connect(meter);
+  const timer = setInterval(() => {
+    meter.getByteTimeDomainData(samples);
+    for (let i = 0; i < samples.length; i++) peak = Math.max(peak, Math.abs(samples[i] - 128));
+  }, 50);
+  setTimeout(() => {
+    clearInterval(timer);
+    report('played, peak ' + peak + ' of 128, clock moved ' + (audio.currentTime - from).toFixed(1) + 's of ' + source.buffer.duration.toFixed(1) + 's, ' + audio.state);
+  }, source.buffer.duration * 1000 + 600);
+}
+
+/** With `report`, plays the way the TV does: a chime first, then says how it went. */
+export async function playClip(path, report) {
   const mine = ++turn;
   if (playing) { playing.stop(); playing = null; }
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  if (window.speechSynthesis && speechSynthesis.speaking) speechSynthesis.cancel();
   if (!audio) return false;
+  const ready = audio.currentTime + 0.35;
+  if (report && audio.state === 'running') chime();
   const res = await fetch(path);
-  if (!res.ok) return false;
+  if (!res.ok) { if (report) report('no clip: ' + res.status); return false; }
   const buffer = await audio.decodeAudioData(await res.arrayBuffer());
   if (mine !== turn) return true; // something newer is being said
   if (audio.state !== 'running') return false;
   playing = audio.createBufferSource();
   playing.buffer = buffer;
   playing.connect(audio.destination);
-  playing.start();
+  playing.start(Math.max(ready, audio.currentTime));
+  if (report) listenIn(playing, report);
   return true;
 }
 
 /** Calls the latest number, in the ElevenLabs voice if there is one, or the device's own. */
-export async function speak(state) {
+export async function speak(state, report) {
   const n = state.called[state.called.length - 1];
   if (!n) return;
   const mine = turn + 1;
-  if (await playClip(api(state.code, 'say/' + n)).catch(() => false)) return;
-  if (mine !== turn || !('speechSynthesis' in window)) return;
+  if (await playClip(api(state.code, 'say/' + n), report).catch((e) => { if (report) report('failed: ' + e.message); return false; })) return;
+  if (mine !== turn || !window.speechSynthesis) return;
   const u = new SpeechSynthesisUtterance(spoken(state, n));
   u.lang = 'en-GB';
   u.rate = 0.9;
